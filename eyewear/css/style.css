@@ -576,10 +576,10 @@ th {
     font-weight: 700;
     white-space: nowrap;
 }
-.status-active { background: #ecfdf5; color: #065f46; }
-.status-warning { background: #fffbeb; color: #92400e; }
-.status-stopped { background: #fef2f2; color: #991b1b; }
-.status-info { background: #eff6ff; color: #1d4ed8; }
+.status-active { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+.status-stopped { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+.status-processing,
+.status-warning { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
 
 /* =========================================================
    6. BÁN CHẠY HÀNG ĐẦU, LƯỚI SẢN PHẨM & VOUCHER WALLET
@@ -1004,7 +1004,6 @@ th {
     }
 }
 
-
 /* =========================================================
    9. THANH CUỘN DỌC KHI DANH SÁCH DÀI + CHI TIẾT HÃNG + CHI TIẾT ĐƠN
    ========================================================= */
@@ -1022,36 +1021,6 @@ th {
     box-shadow: 0 1px 0 #e2e8f0;
 }
 
-/* Khung thông tin Thương hiệu bên trong Chi tiết sản phẩm */
-.brand-detail-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.brand-detail-box:hover {
-    background: #f1f5f9;
-    border-color: #0f172a;
-}
-
-.brand-detail-box img {
-    width: 54px;
-    height: 38px;
-    object-fit: contain;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    padding: 3px;
-    flex-shrink: 0;
-}
-
 /* Dòng đơn hàng bấm vào mở Chi tiết cắt kính */
 tr.order-row-clickable {
     cursor: pointer;
@@ -1060,19 +1029,6 @@ tr.order-row-clickable {
 tr.order-row-clickable:hover {
     background: #f1f5f9;
 }
-
-.rx-spec-pill {
-    display: inline-block;
-    background: #eff6ff;
-    color: #1e40af;
-    border: 1px solid #bfdbfe;
-    border-radius: 6px;
-    padding: 3px 8px;
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 4px;
-}
-
 
 /* =========================================================
    10. LOGO THƯƠNG HIỆU NHỎ NHƯ ICON BÊN PHẢI NGANG GIÁ THÀNH + IN ĐƠN
@@ -1168,30 +1124,9 @@ tr.order-row-clickable:hover {
     }
 }
 
-
 /* =========================================================
    11. TRẠNG THÁI 3 MÀU CHUẨN & CHẤM CAM ĐƠN ĐANG MÀI LẮP / GIAO HÀNG
    ========================================================= */
-.status-badge.status-stopped {
-    background: #fee2e2 !important;
-    color: #dc2626 !important;
-    border: 1px solid #fecaca;
-}
-
-.status-badge.status-active {
-    background: #dcfce7 !important;
-    color: #15803d !important;
-    border: 1px solid #bbf7d0;
-}
-
-.status-badge.status-processing,
-.status-badge.status-warning,
-.status-badge.status-info {
-    background: #dbeafe !important;
-    color: #1d4ed8 !important;
-    border: 1px solid #bfdbfe;
-}
-
 .notif-dot-orange {
     display: inline-block;
     width: 10px;

@@ -25,12 +25,11 @@ $dsBanChay = array_slice($dsBanChay, 0, 4);
 
 // Dữ liệu dành riêng cho Quản trị / Nhân viên
 $dsNhanVien = isAdmin() ? layDanhSachNhanVien($conn) : [];
-$dsKhachHang = isAdmin() ? layDanhSachKhachHang($conn) : [];
+$dsKhachHang = isStaffOrAdmin() ? layDanhSachKhachHang($conn) : [];
 $dsKhachVangLai = isAdmin() ? layDanhSachKhachVangLai($conn) : [];
-$dsLichSuVoucher = isAdmin() ? layLichSuVoucher($conn) : [];
 $dsDonHangQuanTri = isStaffOrAdmin() ? layDanhSachDonHang($conn) : [];
 $dsKhieuNaiQuanTri = isStaffOrAdmin() ? layDanhSachKhieuNai($conn) : [];
-$tbQuanTri = isStaffOrAdmin() ? demThongBaoQuanTri($conn) : ['donMoiCanXuLy' => 0, 'donDangMaiGiao' => 0, 'choKhieuNai' => 0, 'tongThongBao' => 0];
+$tbQuanTri = isStaffOrAdmin() ? demThongBaoQuanTri($conn) : ['donMoiCanXuLy' => 0, 'donDangMaiGiao' => 0, 'choKhieuNai' => 0];
 
 // Dữ liệu dành riêng cho Khách hàng
 $sdtTraCuuKhach = trim($_GET['sdt_tracuu'] ?? '');
@@ -75,7 +74,7 @@ $activeTab = $_GET['tab'] ?? (isStaffOrAdmin() ? 'admin-product' : 'shop-view');
 <body>
 
     <!-- =================================================================
-         THANH ĐIỀU HƯỚNG GỌN GÀNG + GOM MENU QUẢN TRỊ THÀNH 1 MENU DUY NHẤT
+         THANH ĐIỀU HƯỚNG CHÍNH
          ================================================================= -->
     <nav class="navbar">
         <div class="navbar-left">
@@ -877,10 +876,7 @@ $activeTab = $_GET['tab'] ?? (isStaffOrAdmin() ? 'admin-product' : 'shop-view');
                         <label>Chọn khách hàng thành viên *</label>
                         <select name="maKhachHang">
                             <option value="">-- Chọn khách hàng theo Tên / Số điện thoại --</option>
-                            <?php 
-                            $allMembers = layDanhSachKhachHang($conn);
-                            foreach ($allMembers as $m): 
-                            ?>
+                            <?php foreach ($dsKhachHang as $m): ?>
                                 <option value="<?= $m['maKhachHang'] ?>">
                                     <?= htmlspecialchars($m['hoTen']) ?> — SĐT: <?= htmlspecialchars($m['soDienThoai']) ?> (<?= $m['maKhachHang'] ?>)
                                 </option>
@@ -1937,7 +1933,6 @@ $activeTab = $_GET['tab'] ?? (isStaffOrAdmin() ? 'admin-product' : 'shop-view');
                 <div class="form-group">
                     <label for="loginEmail">Email đăng nhập</label>
                     <input type="email" id="loginEmail" name="email" tabindex="1" placeholder="Nhập địa chỉ email của bạn" autocomplete="email" required>
-                    <small id="emailSuggestHint" style="display:none; color:#0f172a; font-size:12px; margin-top:5px;"></small>
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">Mật khẩu</label>

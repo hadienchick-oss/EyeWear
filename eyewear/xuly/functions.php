@@ -263,15 +263,6 @@ function layDanhSachVoucher($conn) {
     return $conn->query("SELECT * FROM VOUCHER ORDER BY maVoucher DESC")->fetchAll();
 }
 
-function layLichSuVoucher($conn) {
-    $sql = "SELECT ls.*, v.code, dh.tenNN, dh.soDienThoai, dh.tongTien
-            FROM LICHSUVOUCHER ls
-            JOIN VOUCHER v ON ls.maVoucher = v.maVoucher
-            JOIN DONHANG dh ON ls.maDonHang = dh.maDonHang
-            ORDER BY ls.ngayDung DESC";
-    return $conn->query($sql)->fetchAll();
-}
-
 /**
  * 12. Lấy danh sách Đơn hàng kèm Chi tiết sản phẩm, Tròng kính, Thông số độ mắt (KETQUADOMAT) & Thanh toán
  */
@@ -350,8 +341,68 @@ function demThongBaoQuanTri($conn) {
     return [
         'donMoiCanXuLy'  => $donMoiCanXuLy,
         'donDangMaiGiao' => $donDangMaiGiao,
-        'choKhieuNai'    => $choKhieuNai,
-        'tongThongBao'   => $donMoiCanXuLy + $choKhieuNai
+        'choKhieuNai'    => $choKhieuNai
     ];
+}
+
+/**
+ * 15. Đồng bộ giỏ hàng Session vào CSDL (dùng chung cho đăng nhập & thao tác giỏ hàng)
+ */
+function dongBoGioHangVaoDB($conn, $maKhachHang = null) {
+    $maKH = $maKhachHang ?: layMaKhachHangHienTai($conn);
+    if (!$maKH) return;
+
+    $stmtGH = $conn->prepare("SELECT maGioHang FROM GIOHANG WHERE maKhachHang = ? LIMIT 1");
+    $stmtGH->execute([$maKH]);
+    $maGH = $stmtGH->fetchColumn();
+
+    if (!$maGH) {
+        $maGH = taoMaTuDong($conn, 'GIOHANG', 'maGioHang', 'GH');
+        $conn->prepare("INSERT INTO GIOHANG (maGioHang, maKhachHang) VALUES (?, ?)")->execute([$maGH, $maKH]);
+    }
+
+    $conn->prepare("DELETE FROM CHITIETGIOHANG WHERE maGioHang = ?")->execute([$maGH]);
+
+    $grouped = [];
+    foreach (($_SESSION['cart'] ?? []) as $item) {
+        $msp = $item['maSanPham'];
+        $grouped[$msp] = ($grouped[$msp] ?? 0) + (int)$item['soLuong'];
+    }
+
+    foreach ($grouped as $msp => $qty) {
+        $maCT = taoMaTuDong($conn, 'CHITIETGIOHANG', 'maCTGioHang', 'CTGH');
+        $conn->prepare("INSERT INTO CHITIETGIOHANG (maCTGioHang, maGioHang, maSanPham, soLuong) VALUES (?, ?, ?, ?)")
+             ->execute([$maCT, $maGH, $msp, $qty]);
+    }
+}
+
+/**
+ * 16. Kiểm tra & tính mức giảm giá Voucher hợp lệ (dùng chung cho Checkout online & POS)
+ */
+function tinhGiamGiaVoucher($conn, $voucherCode, $tongTamTinh) {
+    $voucherCode = strtoupper(trim($voucherCode));
+    if ($voucherCode === '') {
+        return ['maVoucher' => null, 'soTienGiam' => 0];
+    }
+
+    $stmtVC = $conn->prepare("SELECT * FROM VOUCHER WHERE code = ? FOR UPDATE");
+    $stmtVC->execute([$voucherCode]);
+    $vc = $stmtVC->fetch();
+
+    if ($vc && new DateTime($vc['ngayHetHan']) > new DateTime() &&
+        ($vc['gioiHanDung'] === null || $vc['daDung'] < $vc['gioiHanDung']) &&
+        $tongTamTinh >= (float)$vc['donHangToiThieu']) {
+
+        if ($vc['loaiGiam'] === 'Phần trăm' || $vc['loaiGiam'] === '%') {
+            $soTienGiam = round($tongTamTinh * ((float)$vc['giaTriGiam'] / 100));
+        } else {
+            $soTienGiam = (float)$vc['giaTriGiam'];
+        }
+        return [
+            'maVoucher'  => $vc['maVoucher'],
+            'soTienGiam' => min($soTienGiam, $tongTamTinh)
+        ];
+    }
+    return ['maVoucher' => null, 'soTienGiam' => 0];
 }
 ?>

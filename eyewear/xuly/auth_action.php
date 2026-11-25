@@ -187,28 +187,4 @@ if ($action === 'logout') {
     exit;
 }
 
-function dongBoGioHangVaoDB($conn, $maKhachHang) {
-    $stmtGH = $conn->prepare("SELECT maGioHang FROM GIOHANG WHERE maKhachHang = ? LIMIT 1");
-    $stmtGH->execute([$maKhachHang]);
-    $maGH = $stmtGH->fetchColumn();
-
-    if (!$maGH) {
-        $maGH = taoMaTuDong($conn, 'GIOHANG', 'maGioHang', 'GH');
-        $conn->prepare("INSERT INTO GIOHANG (maGioHang, maKhachHang) VALUES (?, ?)")->execute([$maGH, $maKhachHang]);
-    }
-
-    $conn->prepare("DELETE FROM CHITIETGIOHANG WHERE maGioHang = ?")->execute([$maGH]);
-
-    $tongHopSP = [];
-    foreach ($_SESSION['cart'] as $item) {
-        $msp = $item['maSanPham'];
-        $tongHopSP[$msp] = ($tongHopSP[$msp] ?? 0) + (int)$item['soLuong'];
-    }
-
-    foreach ($tongHopSP as $msp => $sl) {
-        $maCTGH = taoMaTuDong($conn, 'CHITIETGIOHANG', 'maCTGioHang', 'CTGH');
-        $conn->prepare("INSERT INTO CHITIETGIOHANG (maCTGioHang, maGioHang, maSanPham, soLuong) VALUES (?, ?, ?, ?)")
-             ->execute([$maCTGH, $maGH, $msp, $sl]);
-    }
-}
 ?>
