@@ -692,7 +692,7 @@ function openOrderDetailModal(od) {
         <p><strong>Khách nhận hàng:</strong> ${od.tenNN} — <strong>SĐT:</strong> ${od.soDienThoai}</p>
         <p><strong>Địa chỉ giao:</strong> ${od.diaChi}</p>
         <p><strong>Ngày đặt:</strong> ${od.ngayDat} | <strong>Phương thức TT:</strong> ${od.phuongThuc || 'COD'}</p>
-        <p><strong>Trạng thái đơn:</strong> <span class="status-badge ${(od.trangThaiDon === 'Đã hủy') ? 'status-stopped' : (od.trangThaiDon === 'Đã giao' ? 'status-active' : 'status-processing')}">${od.trangThaiDon || 'Đang xử lý'}</span></p>
+        <p><strong>Trạng thái đơn:</strong> <span class="status-badge status-info">${od.trangThaiDon || 'Đang xử lý'}</span></p>
     `;
 
     const tbody = document.getElementById('odItemsBody');

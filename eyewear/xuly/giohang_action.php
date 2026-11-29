@@ -6,6 +6,34 @@ if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
+function syncDbCartIfLogged($conn) {
+    $maKH = layMaKhachHangHienTai($conn);
+    if (!$maKH) return;
+
+    $stmtGH = $conn->prepare("SELECT maGioHang FROM GIOHANG WHERE maKhachHang = ? LIMIT 1");
+    $stmtGH->execute([$maKH]);
+    $maGH = $stmtGH->fetchColumn();
+
+    if (!$maGH) {
+        $maGH = taoMaTuDong($conn, 'GIOHANG', 'maGioHang', 'GH');
+        $conn->prepare("INSERT INTO GIOHANG (maGioHang, maKhachHang) VALUES (?, ?)")->execute([$maGH, $maKH]);
+    }
+
+    $conn->prepare("DELETE FROM CHITIETGIOHANG WHERE maGioHang = ?")->execute([$maGH]);
+
+    $grouped = [];
+    foreach ($_SESSION['cart'] as $item) {
+        $msp = $item['maSanPham'];
+        $grouped[$msp] = ($grouped[$msp] ?? 0) + (int)$item['soLuong'];
+    }
+
+    foreach ($grouped as $msp => $qty) {
+        $maCT = taoMaTuDong($conn, 'CHITIETGIOHANG', 'maCTGioHang', 'CTGH');
+        $conn->prepare("INSERT INTO CHITIETGIOHANG (maCTGioHang, maGioHang, maSanPham, soLuong) VALUES (?, ?, ?, ?)")
+             ->execute([$maCT, $maGH, $msp, $qty]);
+    }
+}
+
 // 1. THÊM SẢN PHẨM VÀO GIỎ HÀNG (Ở lại trang Cửa Hàng, không tự nhảy sang trang Giỏ hàng)
 if ($action === 'add_to_cart' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $maSP = $_POST['maSanPham'] ?? '';
@@ -86,7 +114,7 @@ if ($action === 'add_to_cart' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
     }
 
-    dongBoGioHangVaoDB($conn);
+    syncDbCartIfLogged($conn);
     $_SESSION['msg'] = "✓ Đã thêm [" . $sp['tenSanPham'] . "] vào giỏ hàng!";
     header("Location: ../index.php?tab=shop-view");
     exit;
@@ -113,7 +141,7 @@ if ($action === 'update_qty' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['msg'] = "Đã cập nhật số lượng giỏ hàng.";
             }
         }
-        dongBoGioHangVaoDB($conn);
+        syncDbCartIfLogged($conn);
     }
     header("Location: ../index.php?tab=cart-view");
     exit;
@@ -190,7 +218,7 @@ if ($action === 'edit_cart_item' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['cart'][$newKey]   = $existingItem;
     }
 
-    dongBoGioHangVaoDB($conn);
+    syncDbCartIfLogged($conn);
     $_SESSION['msg'] = "✓ Đã cập nhật cấu hình tròng kính cho [" . $existingItem['tenSanPham'] . "]!";
     header("Location: ../index.php?tab=cart-view");
     exit;
@@ -201,7 +229,7 @@ if ($action === 'remove_item') {
     $cartKey = $_GET['key'] ?? '';
     if (isset($_SESSION['cart'][$cartKey])) {
         unset($_SESSION['cart'][$cartKey]);
-        dongBoGioHangVaoDB($conn);
+        syncDbCartIfLogged($conn);
         $_SESSION['msg'] = "Đã xóa sản phẩm khỏi giỏ hàng.";
     }
     header("Location: ../index.php?tab=cart-view");

@@ -63,9 +63,26 @@ if ($action === 'checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Kiểm tra & áp dụng Voucher nếu có
-        $vcRes = tinhGiamGiaVoucher($conn, $voucherCode, $tongTamTinh);
-        $maVoucher = $vcRes['maVoucher'];
-        $soTienGiam = $vcRes['soTienGiam'];
+        $maVoucher = null;
+        $soTienGiam = 0;
+        if ($voucherCode !== '') {
+            $stmtVC = $conn->prepare("SELECT * FROM VOUCHER WHERE code = ? FOR UPDATE");
+            $stmtVC->execute([$voucherCode]);
+            $vc = $stmtVC->fetch();
+
+            if ($vc && new DateTime($vc['ngayHetHan']) > new DateTime() &&
+                ($vc['gioiHanDung'] === null || $vc['daDung'] < $vc['gioiHanDung']) &&
+                $tongTamTinh >= (float)$vc['donHangToiThieu']) {
+
+                $maVoucher = $vc['maVoucher'];
+                if ($vc['loaiGiam'] === 'Phần trăm' || $vc['loaiGiam'] === '%') {
+                    $soTienGiam = round($tongTamTinh * ((float)$vc['giaTriGiam'] / 100));
+                } else {
+                    $soTienGiam = (float)$vc['giaTriGiam'];
+                }
+                if ($soTienGiam > $tongTamTinh) $soTienGiam = $tongTamTinh;
+            }
+        }
 
         $tongThanhToan = max(0, $tongTamTinh - $soTienGiam);
         $maKH = layMaKhachHangHienTai($conn);
@@ -628,10 +645,25 @@ if ($action === 'create_pos_order' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        // Kiểm tra & áp dụng Voucher nếu có
-        $vcRes = tinhGiamGiaVoucher($conn, $voucherCode, $tongTamTinh);
-        $maVoucher = $vcRes['maVoucher'];
-        $soTienGiam = $vcRes['soTienGiam'];
+        // Kiểm tra Voucher nếu có
+        $maVoucher = null;
+        $soTienGiam = 0;
+        if ($voucherCode !== '') {
+            $stmtVC = $conn->prepare("SELECT * FROM VOUCHER WHERE code = ? FOR UPDATE");
+            $stmtVC->execute([$voucherCode]);
+            $vc = $stmtVC->fetch();
+            if ($vc && new DateTime($vc['ngayHetHan']) > new DateTime() &&
+                ($vc['gioiHanDung'] === null || $vc['daDung'] < $vc['gioiHanDung']) &&
+                $tongTamTinh >= (float)$vc['donHangToiThieu']) {
+                $maVoucher = $vc['maVoucher'];
+                if ($vc['loaiGiam'] === 'Phần trăm' || $vc['loaiGiam'] === '%') {
+                    $soTienGiam = round($tongTamTinh * ((float)$vc['giaTriGiam'] / 100));
+                } else {
+                    $soTienGiam = (float)$vc['giaTriGiam'];
+                }
+                if ($soTienGiam > $tongTamTinh) $soTienGiam = $tongTamTinh;
+            }
+        }
 
         $tongThanhToan = max(0, $tongTamTinh - $soTienGiam);
         $maDH = taoMaTuDong($conn, 'DONHANG', 'maDonHang', 'DH');
