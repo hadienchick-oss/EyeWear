@@ -33,7 +33,7 @@
             </div>
 
             <!-- 2. DANH SÁCH SẢN PHẨM BÁN CHẠY HIỆN NGAY BÊN DƯỚI THANH TÌM KIẾM & BỘ LỌC -->
-            <?php if (!empty($dsBanChay)): ?>
+<!--             <?php if (!empty($dsBanChay)): ?>
             <div class="bestseller-section" id="bestsellerSection">
                 <div class="section-header" style="margin-bottom:14px;">
                     <div>
@@ -62,7 +62,7 @@
                             </div>
                             <div>
                                 <div class="product-price"><?= number_format($spTop['gia'], 0, ',', '.') ?> đ</div>
-                                <div style="display:flex; gap:6px;">
+                                <div class="product-card-actions" style="display:flex; gap:6px;">
                                     <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="openProductDetail('<?= $spTop['maSanPham'] ?>')">Chi Tiết</button>
                                     <?php if ($muaDuocTop): ?>
                                         <button type="button" class="btn btn-dark btn-sm" style="flex:1.4;" onclick="openLensWizard('<?= $spTop['maSanPham'] ?>', '<?= htmlspecialchars($spTop['tenSanPham'], ENT_QUOTES) ?>', <?= $spTop['gia'] ?>)">Chọn Tròng &amp; Mua</button>
@@ -75,7 +75,7 @@
                     <?php endforeach; ?>
                 </div>
             </div>
-            <?php endif; ?>
+            <?php endif; ?> -->
 
             <div class="section-header" id="allProductsHeading">
                 <div>
@@ -131,7 +131,7 @@
 
                         <div>
                             <div class="product-price"><?= number_format($sp['gia'], 0, ',', '.') ?> đ</div>
-                            <div style="display:flex; gap:6px;">
+                            <div class="product-card-actions" style="display:flex; gap:6px;">
                                 <button type="button" class="btn btn-outline btn-sm" style="flex:1;"
                                         onclick="openProductDetail('<?= $sp['maSanPham'] ?>')">
                                     Chi Tiết
@@ -150,6 +150,12 @@
                         </div>
                     </div>
                 <?php endforeach; ?>
+            </div>
+
+            <!-- THANH PHÂN TRANG DANH SÁCH SẢN PHẨM (8 SP / TRANG) -->
+            <div id="shopPaginationWrap" class="shop-pagination-wrap" style="display:<?= $soSanPhamHienThi > 0 ? 'flex' : 'none' ?>;">
+                <div id="shopPaginationInfo" class="shop-pagination-info"></div>
+                <div id="shopPaginationButtons" class="shop-pagination-buttons"></div>
             </div>
 
             <p id="shopEmptySearch" style="display:<?= $soSanPhamHienThi === 0 ? 'block' : 'none' ?>; text-align:center; color:#64748b; padding:40px 0;">

@@ -56,9 +56,9 @@
                                 Size: <?= htmlspecialchars($sp['kichThuoc'] ?? '-') ?> | Màu: <?= htmlspecialchars($sp['mauSac'] ?? '-') ?><br>
                                 <?= htmlspecialchars($sp['vatLieu'] ?? '-') ?> (<?= htmlspecialchars($sp['gioiTinh'] ?? '-') ?>)
                             </td>
-                            <td data-label="Giá Bán"><strong><?= number_format($sp['gia'], 0, ',', '.') ?> đ</strong></td>
+                            <td data-label="Giá Bán"><strong><?= number_format($sp['gia'], 0, ',', '.') ?>đ</strong></td>
                             <td data-label="Tồn Kho">
-                                Tồn: <strong><?= $sp['soLuong'] ?></strong> | Giữ: <strong><?= $sp['soLuongDat'] ?></strong><br>
+                                Tồn: <strong><?= $sp['soLuong'] ?></strong><br> Giữ: <strong><?= $sp['soLuongDat'] ?></strong><br>
                                 <small style="color:#059669;">Đã bán: <?= (int)$sp['daBan'] ?></small>
                             </td>
                             <td data-label="Trạng Thái">

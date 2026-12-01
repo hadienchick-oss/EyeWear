@@ -5,7 +5,7 @@ date_default_timezone_set('Asia/Ho_Chi_Minh');
 $host = 'localhost';
 $dbname = 'db_kinh_mat';
 $username = 'root';
-$password = ''; // Đổi mật khẩu nếu máy bạn có cài pass cho MySQL/MariaDB
+$password = ''; 
 
 try {
     $conn = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);

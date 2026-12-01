@@ -145,5 +145,26 @@
         "maDoiTuong": "DH06",
         "moTa": "Đơn phương hủy đơn #DH06",
         "thoiGian": "2026-11-17 21:53:21"
+    },
+    {
+        "maNguoiDung": "ND01",
+        "loai": "process_order",
+        "maDoiTuong": "DH15",
+        "moTa": "Cập nhật đơn hàng #DH15 → Trạng thái: Đã thanh toán (Khách: Ly Van Hai - 0345678909)",
+        "thoiGian": "2026-12-01 07:58:40"
+    },
+    {
+        "maNguoiDung": "ND01",
+        "loai": "process_order",
+        "maDoiTuong": "DH15",
+        "moTa": "Đơn phương hủy đơn #DH15",
+        "thoiGian": "2026-12-01 08:00:48"
+    },
+    {
+        "maNguoiDung": "ND01",
+        "loai": "process_order",
+        "maDoiTuong": "DH15",
+        "moTa": "Cập nhật đơn hàng #DH15 → Trạng thái: Đang xử lý (Khách: Ly Van Hai - 0345678909)",
+        "thoiGian": "2026-12-01 08:01:28"
     }
 ]
